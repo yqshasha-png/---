@@ -1,0 +1,1831 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 洛阳元旦之旅 · 行程与随手记账</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'PingFang SC', 'Microsoft YaHei', 'sans-serif'],
+            serif: ['Noto Serif SC', 'serif']
+          },
+          colors: {
+            ledger: {
+              bg: '#F7F8FA',
+              card: '#FFFFFF',
+              soft: '#F1F4F6',
+              ink: '#1A2426',
+              muted: '#5C6D70',
+              line: '#E4E9EC'
+            },
+            tealmark: {
+              50: '#EEF8F8',
+              100: '#D5ECEC',
+              600: '#1E6F72',
+              700: '#17585B',
+              800: '#124648'
+            },
+            ambermark: {
+              50: '#FFF8EB',
+              100: '#FDECC8',
+              600: '#D97706',
+              700: '#B45309'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F7F8FA;
+      color: #1A2426;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-editorial {
+      font-family: 'Noto Serif SC', serif;
+    }
+    .details-panel {
+      transition: all 0.2s ease;
+    }
+    .check-row input:checked + .check-label {
+      text-decoration: line-through;
+      color: #8C9BA0;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F4F6;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5D8;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-ledger-bg text-ledger-ink antialiased selection:bg-tealmark-100 selection:text-tealmark-800">
+
+  <!-- 顶部主容器 -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-6">
+
+    <!-- 1. 顶部信息与核心记账摘要栏 -->
+    <header class="rounded-3xl bg-white border border-ledger-line p-5 sm:p-7 shadow-2xs space-y-5">
+      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="inline-flex flex-wrap items-center gap-2 text-xs font-medium text-tealmark-700 bg-tealmark-50 px-3 py-1 rounded-full">
+            <span>3天2晚 · 冬日老君山＆神都人文</span>
+            <span class="opacity-40">|</span>
+            <span>随时记账 · 实时算AA</span>
+          </div>
+          <h1 class="font-editorial text-2xl sm:text-3xl font-bold tracking-tight text-ledger-ink">
+            2027 洛阳元旦之旅 · 行程与随手记账
+          </h1>
+          <p class="text-xs sm:text-sm text-ledger-muted">
+            2027年1月1日（周五）— 1月3日（周日）· 2人同行（阿莎、小朱）· 北京 ↔ 洛阳
+          </p>
+        </div>
+
+        <!-- 方案切换 + 快捷记账/导出重置按钮 -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="inline-flex bg-ledger-soft p-1 rounded-2xl border border-ledger-line" role="group" aria-label="DAY 3 方案切换">
+            <button
+              id="btnPlanA"
+              type="button"
+              onclick="switchPlan('A')"
+              class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer"
+            >
+              方案 A · 石窟＋白马寺
+            </button>
+            <button
+              id="btnPlanB"
+              type="button"
+              onclick="switchPlan('B')"
+              class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer"
+            >
+              方案 B · 石窟＋市区吃逛
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onclick="openQuickExpenseModal()"
+            class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold bg-tealmark-600 hover:bg-tealmark-700 text-white shadow-xs transition cursor-pointer"
+          >
+            + 记一笔花销
+          </button>
+
+          <button
+            type="button"
+            onclick="openLedgerManageModal()"
+            class="px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm font-medium bg-ledger-soft hover:bg-ledger-line/70 text-ledger-ink border border-ledger-line transition cursor-pointer"
+          >
+            导出 / 重置记账
+          </button>
+        </div>
+      </div>
+
+      <!-- 实时核心指标卡片（4张） -->
+      <div id="kpiCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+        <!-- 由 JS 动态渲染 -->
+      </div>
+
+      <!-- 分摊模式切换条（AA平摊 vs 各付各的） -->
+      <div class="pt-3 border-t border-ledger-line flex flex-col md:flex-row md:items-center md:justify-between gap-3 text-xs sm:text-sm">
+        <div id="settlementSummaryText" class="text-ledger-ink font-medium">
+          <!-- 由 JS 动态渲染阿莎垫付、小朱垫付及建议AA结算 -->
+        </div>
+        <div class="inline-flex items-center gap-1.5 bg-ledger-soft p-1 rounded-xl border border-ledger-line self-start md:self-auto">
+          <span class="text-xs text-ledger-muted px-2">结算模式：</span>
+          <button
+            id="modeAA"
+            type="button"
+            onclick="setSplitMode('AA')"
+            class="px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer"
+          >
+            AA平摊
+          </button>
+          <button
+            id="modeEach"
+            type="button"
+            onclick="setSplitMode('EACH')"
+            class="px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer"
+          >
+            各付各的
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. 主体双栏区：左侧行程时间轴 + 右侧随手记花销账本 -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- 左侧（7列）：行程时间轴 -->
+      <section id="timelineSection" class="lg:col-span-7 space-y-4">
+        <div class="rounded-3xl bg-white border border-ledger-line p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-editorial text-lg sm:text-xl font-bold text-ledger-ink">行程时间轴</h2>
+            <p id="activePlanHint" class="text-xs text-ledger-muted mt-0.5">
+              点击节点旁「记这笔」可直接带入该天与预估金额记账
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <div class="inline-flex bg-ledger-soft p-1 rounded-xl border border-ledger-line" role="tablist">
+              <button type="button" data-day="ALL" onclick="setDayFilter('ALL')" class="day-tab px-2.5 py-1 rounded-lg text-xs font-medium transition cursor-pointer">全部</button>
+              <button type="button" data-day="DAY1" onclick="setDayFilter('DAY1')" class="day-tab px-2.5 py-1 rounded-lg text-xs font-medium transition cursor-pointer">DAY 1</button>
+              <button type="button" data-day="DAY2" onclick="setDayFilter('DAY2')" class="day-tab px-2.5 py-1 rounded-lg text-xs font-medium transition cursor-pointer">DAY 2</button>
+              <button type="button" data-day="DAY3" onclick="setDayFilter('DAY3')" class="day-tab px-2.5 py-1 rounded-lg text-xs font-medium transition cursor-pointer">DAY 3</button>
+            </div>
+            <button
+              type="button"
+              onclick="toggleAllDetails()"
+              class="px-3 py-1.5 rounded-xl text-xs font-medium bg-ledger-soft hover:bg-tealmark-50 text-tealmark-700 border border-ledger-line transition cursor-pointer"
+            >
+              <span id="expandToggleText">全部展开</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="timelineContainer" class="space-y-5">
+          <!-- 由 JS 动态渲染 -->
+        </div>
+      </section>
+
+      <!-- 右侧（5列）：随手记花销账本 -->
+      <aside id="ledgerSection" class="lg:col-span-5 space-y-5 lg:sticky lg:top-5">
+        <!-- 快速记账表单卡片 -->
+        <div class="rounded-3xl bg-white border border-ledger-line p-5 sm:p-6 shadow-2xs space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="font-editorial text-lg sm:text-xl font-bold text-ledger-ink">随手记一笔</h2>
+              <p class="text-xs text-ledger-muted mt-0.5">自动保存至本地浏览器，随时增改花销</p>
+            </div>
+            <span id="editingBadge" class="hidden text-xs font-semibold px-2.5 py-1 rounded-full bg-ambermark-100 text-ambermark-700">
+              正在编辑
+            </span>
+          </div>
+
+          <!-- 快捷金额预设 chips -->
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xs text-ledger-muted">快捷金额：</span>
+            <button type="button" onclick="applyQuickAmount(10)" class="px-2.5 py-1 rounded-xl text-xs font-semibold bg-ambermark-50 hover:bg-ambermark-100 text-ambermark-700 border border-ambermark-100 transition cursor-pointer">¥10</button>
+            <button type="button" onclick="applyQuickAmount(20)" class="px-2.5 py-1 rounded-xl text-xs font-semibold bg-ambermark-50 hover:bg-ambermark-100 text-ambermark-700 border border-ambermark-100 transition cursor-pointer">¥20</button>
+            <button type="button" onclick="applyQuickAmount(50)" class="px-2.5 py-1 rounded-xl text-xs font-semibold bg-ambermark-50 hover:bg-ambermark-100 text-ambermark-700 border border-ambermark-100 transition cursor-pointer">¥50</button>
+            <button type="button" onclick="applyQuickAmount(100)" class="px-2.5 py-1 rounded-xl text-xs font-semibold bg-ambermark-50 hover:bg-ambermark-100 text-ambermark-700 border border-ambermark-100 transition cursor-pointer">¥100</button>
+          </div>
+
+          <form id="inlineExpenseForm" onsubmit="handleInlineExpenseSubmit(event)" class="space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="inlineAmount" class="block text-xs font-medium text-ledger-muted mb-1">金额（元）*</label>
+                <input
+                  id="inlineAmount"
+                  type="number"
+                  step="0.01"
+                  min="0.01"
+                  required
+                  placeholder="如 35 或 12.5"
+                  class="w-full px-3 py-2 rounded-xl bg-ledger-bg border border-ledger-line text-sm font-semibold text-ledger-ink focus:outline-none focus:border-tealmark-600"
+                />
+              </div>
+              <div>
+                <label for="inlineDay" class="block text-xs font-medium text-ledger-muted mb-1">归属日期</label>
+                <select
+                  id="inlineDay"
+                  class="w-full px-3 py-2 rounded-xl bg-ledger-bg border border-ledger-line text-sm text-ledger-ink focus:outline-none focus:border-tealmark-600"
+                >
+                  <option value="DAY1">DAY 1 · 1月1日</option>
+                  <option value="DAY2">DAY 2 · 1月2日</option>
+                  <option value="DAY3">DAY 3 · 1月3日</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="inlineCategory" class="block text-xs font-medium text-ledger-muted mb-1">类别</label>
+                <select
+                  id="inlineCategory"
+                  class="w-full px-3 py-2 rounded-xl bg-ledger-bg border border-ledger-line text-sm text-ledger-ink focus:outline-none focus:border-tealmark-600"
+                >
+                  <option value="餐饮">餐饮</option>
+                  <option value="交通">交通</option>
+                  <option value="门票">门票</option>
+                  <option value="索道">索道</option>
+                  <option value="讲解">讲解</option>
+                  <option value="住宿">住宿</option>
+                  <option value="其他">其他</option>
+                </select>
+              </div>
+              <div>
+                <label for="inlineTitle" class="block text-xs font-medium text-ledger-muted mb-1">费用名称/详情 *</label>
+                <input
+                  id="inlineTitle"
+                  type="text"
+                  required
+                  placeholder="如 景区冰爪 / 不翻汤"
+                  class="w-full px-3 py-2 rounded-xl bg-ledger-bg border border-ledger-line text-sm text-ledger-ink focus:outline-none focus:border-tealmark-600"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="inlinePayer" class="block text-xs font-medium text-ledger-muted mb-1">付款人</label>
+                <select
+                  id="inlinePayer"
+                  class="w-full px-3 py-2 rounded-xl bg-ledger-bg border border-ledger-line text-sm text-ledger-ink focus:outline-none focus:border-tealmark-600"
+                >
+                  <option value="阿莎">阿莎</option>
+                  <option value="小朱">小朱</option>
+                </select>
+              </div>
+              <div>
+                <label for="inlineSplit" class="block text-xs font-medium text-ledger-muted mb-1">分摊方式</label>
+                <select
+                  id="inlineSplit"
+                  class="w-full px-3 py-2 rounded-xl bg-ledger-bg border border-ledger-line text-sm text-ledger-ink focus:outline-none focus:border-tealmark-600"
+                >
+                  <option value="AA">2人AA</option>
+                  <option value="阿莎">阿莎承担</option>
+                  <option value="小朱">小朱承担</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="inlineNote" class="block text-xs font-medium text-ledger-muted mb-1">备注（可选）</label>
+              <input
+                id="inlineNote"
+                type="text"
+                placeholder="如 已预定 / 微信支付 / 含两人份"
+                class="w-full px-3 py-2 rounded-xl bg-ledger-bg border border-ledger-line text-sm text-ledger-ink focus:outline-none focus:border-tealmark-600"
+              />
+            </div>
+
+            <div class="flex items-center gap-2 pt-1">
+              <button
+                id="inlineSubmitBtn"
+                type="submit"
+                class="flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold bg-tealmark-600 hover:bg-tealmark-700 text-white transition cursor-pointer"
+              >
+                保存这笔花销
+              </button>
+              <button
+                id="cancelEditBtn"
+                type="button"
+                onclick="cancelEditExpense()"
+                class="hidden py-2.5 px-3 rounded-xl text-xs font-medium bg-ledger-soft hover:bg-ledger-line text-ledger-ink transition cursor-pointer"
+              >
+                取消编辑
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- 记账流水列表卡片 -->
+        <div class="rounded-3xl bg-white border border-ledger-line p-5 sm:p-6 shadow-2xs space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="font-editorial text-base sm:text-lg font-bold text-ledger-ink">花销流水明细</h3>
+              <p id="ledgerCountText" class="text-xs text-ledger-muted">共 0 笔实付记录</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <select
+                id="filterLedgerDay"
+                onchange="renderLedgerList()"
+                class="px-2.5 py-1.5 rounded-xl text-xs bg-ledger-soft border border-ledger-line text-ledger-ink"
+              >
+                <option value="ALL">全部日期</option>
+                <option value="DAY1">DAY 1</option>
+                <option value="DAY2">DAY 2</option>
+                <option value="DAY3">DAY 3</option>
+              </select>
+              <select
+                id="filterLedgerCat"
+                onchange="renderLedgerList()"
+                class="px-2.5 py-1.5 rounded-xl text-xs bg-ledger-soft border border-ledger-line text-ledger-ink"
+              >
+                <option value="ALL">全部类别</option>
+                <option value="交通">交通</option>
+                <option value="住宿">住宿</option>
+                <option value="餐饮">餐饮</option>
+                <option value="门票">门票</option>
+                <option value="索道">索道</option>
+                <option value="讲解">讲解</option>
+                <option value="其他">其他</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="ledgerListContainer" class="space-y-2.5 max-h-[540px] overflow-y-auto pr-1">
+            <!-- 由 JS 动态渲染 -->
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- 3. 行前装备与关键提醒清单（可勾选） -->
+    <footer class="text-center text-xs text-ledger-muted pb-6 space-y-1">
+      <p>2027 洛阳元旦之旅 · 行程与随手记账 | 同行：阿莎、小朱</p>
+      <p>实际演出场次、车次时刻与票价以官方公告及现场为准；记账数据默认保存在当前浏览器本地。</p>
+    </footer>
+  </div>
+
+  <!-- 快速记一笔弹窗（支持 ESC 关闭） -->
+  <div id="quickExpenseModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 backdrop-blur-2xs p-4" onclick="handleModalBackdropClick(event, 'quickExpenseModal')">
+    <div class="w-full max-w-md rounded-3xl bg-white border border-ledger-line p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-editorial text-lg font-bold text-ledger-ink">快速记一笔花销</h3>
+        <button type="button" onclick="closeModal('quickExpenseModal')" class="text-xs px-2.5 py-1 rounded-xl bg-ledger-soft hover:bg-ledger-line text-ledger-muted cursor-pointer">ESC 关闭</button>
+      </div>
+      <form id="modalExpenseForm" onsubmit="handleModalExpenseSubmit(event)" class="space-y-3">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="modalAmount" class="block text-xs font-medium text-ledger-muted mb-1">金额（元）*</label>
+            <input id="modalAmount" type="number" step="0.01" min="0.01" required placeholder="输入金额" class="w-full px-3 py-2 rounded-xl bg-ledger-bg border border-ledger-line text-sm font-semibold" />
+          </div>
+          <div>
+            <label for="modalDay" class="block text-xs font-medium text-ledger-muted mb-1">归属日期</label>
+            <select id="modalDay" class="w-full px-3 py-2 rounded-xl bg-ledger-bg border border-ledger-line text-sm">
+              <option value="DAY1">DAY 1 · 1月1日</option>
+              <option value="DAY2">DAY 2 · 1月2日</option>
+              <option value="DAY3">DAY 3 · 1月3日</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="modalCategory" class="block text-xs font-medium text-ledger-muted mb-1">类别</label>
+            <select id="modalCategory" class="w-full px-3 py-2 rounded-xl bg-ledger-bg border border-ledger-line text-sm">
+              <option value="餐饮">餐饮</option>
+              <option value="交通">交通</option>
+              <option value="门票">门票</option>
+              <option value="索道">索道</option>
+              <option value="讲解">讲解</option>
+              <option value="住宿">住宿</option>
+              <option value="其他">其他</option>
+            </select>
+          </div>
+          <div>
+            <label for="modalTitle" class="block text-xs font-medium text-ledger-muted mb-1">费用名称/详情 *</label>
+            <input id="modalTitle" type="text" required placeholder="如 冰爪 / 水席 / 打车" class="w-full px-3 py-2 rounded-xl bg-ledger-bg border border-ledger-line text-sm" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="modalPayer" class="block text-xs font-medium text-ledger-muted mb-1">付款人</label>
+            <select id="modalPayer" class="w-full px-3 py-2 rounded-xl bg-ledger-bg border border-ledger-line text-sm">
+              <option value="阿莎">阿莎</option>
+              <option value="小朱">小朱</option>
+            </select>
+          </div>
+          <div>
+            <label for="modalSplit" class="block text-xs font-medium text-ledger-muted mb-1">分摊方式</label>
+            <select id="modalSplit" class="w-full px-3 py-2 rounded-xl bg-ledger-bg border border-ledger-line text-sm">
+              <option value="AA">2人AA</option>
+              <option value="阿莎">阿莎承担</option>
+              <option value="小朱">小朱承担</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label for="modalNote" class="block text-xs font-medium text-ledger-muted mb-1">备注（可选）</label>
+          <input id="modalNote" type="text" placeholder="如 微信支付 / 已预定" class="w-full px-3 py-2 rounded-xl bg-ledger-bg border border-ledger-line text-sm" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl text-sm font-semibold bg-tealmark-600 hover:bg-tealmark-700 text-white cursor-pointer">
+          确认记入账本
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 导出 / 重置记账弹窗（支持 ESC 关闭） -->
+  <div id="ledgerManageModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 backdrop-blur-2xs p-4" onclick="handleModalBackdropClick(event, 'ledgerManageModal')">
+    <div class="w-full max-w-lg rounded-3xl bg-white border border-ledger-line p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-editorial text-lg font-bold text-ledger-ink">导出 / 恢复记账数据</h3>
+        <button type="button" onclick="closeModal('ledgerManageModal')" class="text-xs px-2.5 py-1 rounded-xl bg-ledger-soft hover:bg-ledger-line text-ledger-muted cursor-pointer">ESC 关闭</button>
+      </div>
+      <p class="text-xs text-ledger-muted leading-relaxed">
+        可复制当前花销流水文本发给同行伙伴核对，或一键恢复初始已付酒店记录（瑞玺叶星訸酒店 ¥376 + 海友酒店 ¥265，合计 ¥641，阿莎付款）。
+      </p>
+      <textarea id="exportTextArea" rows="6" readonly class="w-full p-3 rounded-2xl bg-ledger-bg border border-ledger-line text-xs font-mono text-ledger-ink"></textarea>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <button type="button" onclick="copyExportText()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-tealmark-600 hover:bg-tealmark-700 text-white cursor-pointer">
+          复制账单摘要
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="clearAllExpenses()" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-ambermark-50 hover:bg-ambermark-100 text-ambermark-700 cursor-pointer">
+            清空所有流水
+          </button>
+          <button type="button" onclick="restoreDefaultExpenses()" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-ledger-soft hover:bg-ledger-line text-ledger-ink cursor-pointer">
+            恢复初始已付数据
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 提示信息浮层（替代 alert） -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200 bg-tealmark-800 text-white text-xs sm:text-sm px-4 py-2.5 rounded-2xl shadow-lg">
+    <span id="toastMessage">已更新</span>
+  </div>
+
+  <script>
+    /**
+     * 行程完整原始数据（保留全部时间段、交通方式、描述、贴士与价格参考）
+     * 预算参考口径：
+     * - Day1 预估总价 ¥1,920 / 人均 ¥960（含地铁¥14、高铁¥838、大巴¥102、门票¥200、酒店实付¥376、午餐¥80、索道上¥140+下¥130、晚餐¥240，注：若叠加表格中“DAY1 小计 ¥2,260”的汇总参考也可随时对照）
+     * - Day2 预估总价 ¥587 / 人均 ¥293.5（含早餐¥40、大巴¥102、地铁¥6、海友酒店实付¥265、午餐¥140、打车¥18、打车¥18、晚餐¥200，注：表格另有“DAY2 小计 ¥807”）
+     * - Day3 方案A 预估总价 ¥244 / 人均 ¥122（含早餐¥40、打车¥30、摆渡车¥20、午餐¥80、专线¥20、打车¥65、地铁¥14；总计 ¥2,751 / 人均 ¥1,375.5）
+     * - Day3 方案B 预估总价 ¥144 / 人均 ¥72（含早餐¥40、打车¥30、摆渡车¥20、打车¥32、地铁¥6、地铁¥14；总计 ¥2,651 / 人均 ¥1,325.5）
+     */
+    const TRIP_DATA = {
+      DAY1: {
+        id: 'DAY1',
+        title: 'DAY 1 · 1月1日（周五）',
+        subtitle: '北京出发 → 洛阳龙门 → 老君山登高观日落与金顶光影',
+        budgetRef: { total: 1920, perPerson: 960, sheetSubtotal: 2260 },
+        items: [
+          {
+            time: '04:50',
+            transport: '步行',
+            notes: [
+              '未来慧园出门（昌平北七家·未来科学城）',
+              '步行约700米到未来科学城地铁站，约10分钟',
+              '检查身份证'
+            ]
+          },
+          {
+            time: '04:50-06:25',
+            transport: '步行+地铁',
+            notes: [
+              '04:50出门，步行约10分钟到站，5:10 坐17号线首班（往嘉会湖）',
+              '永安里换1号线（往苹果园）→军事博物馆换9号线，1站到北京西，约6:25到，距发车约35分钟',
+              '全程地铁¥7/人，不打车'
+            ],
+            quickExpense: { day: 'DAY1', category: '交通', title: '北京往返洛阳龙门地铁', amount: 14, note: '全程地铁¥7/人×2' }
+          },
+          {
+            time: '07:00-10:00',
+            transport: '高铁 G321',
+            notes: [
+              '北京西→洛阳龙门，约3小时，二等座¥419/人',
+              '元旦票紧，12月中旬开售（以12306公告为准），开售即抢',
+              '备选 G427 06:20 / G4015 06:05'
+            ],
+            quickExpense: { day: 'DAY1', category: '交通', title: '高铁 G321 北京西→洛阳龙门', amount: 838, note: '二等座¥419/人×2' }
+          },
+          {
+            time: '10:00-10:10',
+            transport: '步行',
+            notes: ['出站按指示牌步行约5分钟到龙门客运中心']
+          },
+          {
+            time: '10:30-13:10',
+            transport: '大巴',
+            notes: [
+              '龙门客运中心→老君山景区，约2.5小时，¥51/人',
+              '约40分钟一班，可线上购票，也可现场买',
+              '下车就是景区检票口'
+            ],
+            quickExpense: { day: 'DAY1', category: '交通', title: '大巴 龙门客运中心→老君山', amount: 102, note: '¥51/人×2' }
+          },
+          {
+            time: '13:10-13:20',
+            transport: '—',
+            notes: [
+              '抵达老君山景区，先买门票入园（¥100/人，2日有效）酒店说可通过他们买“门票+索道”套票，提前对比酒店套票和自己单买哪个更划算',
+              '门票两日有效，第二天不用再买',
+              '检票前，微信联系酒店，确认接站时间、车牌和位置'
+            ],
+            quickExpense: { day: 'DAY1', category: '门票', title: '老君山门票（2日有效）', amount: 200, note: '¥100/人×2' }
+          },
+          {
+            time: '13:20-14:00',
+            transport: '酒店接送',
+            notes: [
+              '到酒店办理入住、放行李、换装备（房间14:00后可入住，早到先寄存行李）',
+              '必带：身份证、门票二维码、羽绒服、防滑鞋（可现场租冰爪）、手套、帽子、围巾、墨镜、手机挂绳（挂绳套手腕或挂脖，防手机滑落）',
+              '随身：充电宝、暖宝宝、保温杯、巧克力或坚果、少量现金',
+              '注意：山顶约-10℃、比山下低10℃左右且风大；索道15:30停止上行',
+              '酒店送至云景索道口'
+            ],
+            quickExpense: { day: 'DAY1', category: '住宿', title: '瑞玺叶星訸酒店 1晚', amount: 376, note: '已预定，阿莎付款' }
+          },
+          {
+            time: '14:00-14:20',
+            transport: '午餐',
+            notes: [
+              '景区内简餐（面、炒饭、小火锅），人均约¥40',
+              '吃完直接去索道口，别耽误15:30前上行'
+            ],
+            quickExpense: { day: 'DAY1', category: '餐饮', title: '老君山景区午餐', amount: 80, note: '人均约¥40×2' }
+          },
+          {
+            time: '14:20-14:40',
+            transport: '一级索道',
+            notes: [
+              '云景索道上行至中天门，¥70/人（往返¥130）',
+              '中灵/云景两条索道并行，任选其一',
+              '15:30停止上行，务必赶早'
+            ],
+            quickExpense: { day: 'DAY1', category: '索道', title: '云景索道单上（至中天门）', amount: 140, note: '¥70/人×2（往返¥130）' }
+          },
+          {
+            time: '14:40-15:20',
+            transport: '徒步',
+            notes: [
+              '中天门→十里画屏入口，约40分钟',
+              '十里画屏是老君山最出名的悬空栈道段：花岗岩峰林像屏风一样立在两侧，云海时像水墨画'
+            ]
+          },
+          {
+            time: '15:20-16:10',
+            transport: '徒步',
+            notes: [
+              '十里画屏栈道→马鬃岭，约50分钟',
+              '马鬃岭是老君山主峰之一（海拔约2200米），山脊起伏像马脖子上的鬃毛而得名，是俯瞰十里画屏全景和看日落的制高点'
+            ]
+          },
+          {
+            time: '16:10-17:20',
+            transport: '徒步',
+            notes: [
+              '马鬃岭→伏牛极顶→金顶道观群，约70分钟',
+              '伏牛极顶：海拔2217米，伏牛山最高点，有“中原第一峰”之称',
+              '金顶道观群：建在老君山主峰顶的一组道教宫殿（老君庙、玉皇顶、亮宝台等），金殿在灯光下是老君山的标志画面'
+            ]
+          },
+          {
+            time: '17:20-17:50',
+            transport: '徒步',
+            notes: ['金顶看日落（约17:30），是全程视野最好的位置']
+          },
+          {
+            time: '17:50-18:30',
+            transport: '—',
+            notes: [
+              '金顶亮灯+光影秀（18:10两场，每场7分钟）',
+              '恶劣天气停演，以现场为准'
+            ]
+          },
+          {
+            time: '18:30-19:20',
+            transport: '徒步',
+            notes: [
+              '金顶下至中天门，约50分钟',
+              '索道20:30停运，务必留足时间'
+            ]
+          },
+          {
+            time: '19:20-19:40',
+            transport: '一级索道',
+            notes: ['中天门乘一级索道下行，¥65/人'],
+            quickExpense: { day: 'DAY1', category: '索道', title: '一级索道单下（中天门下山）', amount: 130, note: '¥65/人×2' }
+          },
+          {
+            time: '19:40-20:40',
+            transport: '步行/酒店接',
+            notes: [
+              '晚饭在索道口吃还是回酒店吃，提前决定，酒店晚餐人均约¥120',
+              '提前联系酒店从索道口接回',
+              '跟酒店确认次日早餐和送站时间'
+            ],
+            quickExpense: { day: 'DAY1', category: '餐饮', title: '老君山晚餐', amount: 240, note: '酒店晚餐人均约¥120×2' }
+          }
+        ]
+      },
+      DAY2: {
+        id: 'DAY2',
+        title: 'DAY 2 · 1月2日（周六）',
+        subtitle: '返洛阳老城 → 古墓博物馆＆壁画馆 → 洛邑古城＆应天门雪落光影',
+        budgetRef: { total: 587, perPerson: 293.5, sheetSubtotal: 807 },
+        items: [
+          {
+            time: '07:00-07:40',
+            transport: '—',
+            notes: ['早餐，退房'],
+            quickExpense: { day: 'DAY2', category: '餐饮', title: 'DAY2 早餐', amount: 40, note: '约¥20/人×2' }
+          },
+          {
+            time: '08:00-10:30',
+            transport: '大巴',
+            notes: [
+              '老君山→洛阳龙门，约2.5小时，¥51/人',
+              '景区早班返程车少，提前定好时间和票'
+            ],
+            quickExpense: { day: 'DAY2', category: '交通', title: '大巴 老君山→洛阳龙门', amount: 102, note: '¥51/人×2' }
+          },
+          {
+            time: '10:40-11:15',
+            transport: '地铁',
+            notes: [
+              '洛阳龙门站负一层坐2号线（往二乔路）→解放路换1号线（往红山）→丽景门站，约30分钟，¥3/人',
+              '酒店距丽景门站约160米，出站3分钟到（唐宫东路263号大唐花市院内11号楼）',
+              '11:15 到店放行李，房间没好先寄存'
+            ],
+            quickExpense: { day: 'DAY2', category: '交通', title: '洛阳地铁 龙门站→丽景门', amount: 6, note: '¥3/人×2' }
+          },
+          {
+            time: '11:15',
+            transport: '住宿',
+            notes: [
+              '海友酒店（洛邑古城应天门店），老城区唐宫东路263号大唐花市院内11号楼',
+              '门口就是1号线丽景门站（约160米），十字街1公里、洛邑古城北门1.1公里、应天门约900米'
+            ],
+            quickExpense: { day: 'DAY2', category: '住宿', title: '海友酒店 洛阳洛邑古城应天门店 1晚', amount: 265, note: '已预定，阿莎付款' }
+          },
+          {
+            time: '11:15-12:20',
+            transport: '步行',
+            notes: ['老城午餐：水席、牛肉汤、不翻汤，人均约¥70'],
+            quickExpense: { day: 'DAY2', category: '餐饮', title: '老城午餐（水席/牛肉汤/不翻汤）', amount: 140, note: '人均约¥70×2' }
+          },
+          {
+            time: '12:20-12:50',
+            transport: '打车',
+            notes: [
+              '丽景门→洛阳古墓博物馆（机场路6号），约8公里，20分钟，约¥18',
+              '这段打车最省事，不用绕地铁'
+            ],
+            quickExpense: { day: 'DAY2', category: '交通', title: '打车 丽景门→古墓博物馆', amount: 18, note: '约¥18' }
+          },
+          {
+            time: '12:50-14:40',
+            transport: '步行',
+            notes: [
+              '洛阳古墓博物馆：全国唯一以历代墓葬为主题的博物馆，25座原址搬迁复原的墓葬，可走进墓室看砖雕壁画',
+              '免费，需在官方公众号实名预约，元旦名额紧，提前约',
+              '周一闭馆，冬季16:00停止入馆'
+            ]
+          },
+          {
+            time: '（紧接上段）',
+            transport: '步行',
+            notes: [
+              '北魏景陵：北魏宣武帝陵墓，可下到墓道看穹顶',
+              '河南古代壁画馆：历代壁画真迹',
+              '三个点同在一个园区，一次看完'
+            ]
+          },
+          {
+            time: '14:40-15:10',
+            transport: '打车',
+            notes: ['古墓馆→丽景门，约8公里，20分钟，约¥18'],
+            quickExpense: { day: 'DAY2', category: '交通', title: '打车 古墓馆→丽景门', amount: 18, note: '约¥18' }
+          },
+          {
+            time: '15:10-17:30',
+            transport: '步行',
+            notes: [
+              '回酒店歇脚，行李早上已放下，不用再折腾',
+              '洛邑古城北门1.1公里、十字街1公里，慢慢逛到天黑',
+              '17:30 直接去吃晚饭'
+            ]
+          },
+          {
+            time: '17:30-18:40',
+            transport: '步行',
+            notes: ['晚餐（洛邑古城/十字街）'],
+            quickExpense: { day: 'DAY2', category: '餐饮', title: '晚餐（洛邑古城/十字街）', amount: 200, note: '预估¥100/人×2' }
+          },
+          {
+            time: '18:40-19:00',
+            transport: '步行',
+            notes: [
+              '十字街→应天门北广场约1.5公里，步行20分钟',
+              '也可坐1号线1站（丽景门→应天门，¥2）',
+              '18:40 占好位置，等19:00 天门降雪'
+            ]
+          },
+          {
+            time: '19:00-21:00',
+            transport: '步行/地铁',
+            notes: [
+              '应天门：隋唐洛阳城宫城正门，武则天在此登基，城楼+双向三出阙是标志',
+              '天门降雪19:00/20:00（周五至周日）',
+              '3D投影秀约20:30，北广场免费；登楼约¥60',
+              '元旦或有加场，以官方公告为准'
+            ]
+          },
+          {
+            time: '21:00-21:15',
+            transport: '步行',
+            notes: ['应天门→酒店约900米，沿中州路步行15分钟']
+          },
+          {
+            time: '21:20-',
+            transport: '—',
+            notes: ['休息']
+          }
+        ]
+      },
+      DAY3_PLANS: {
+        A: {
+          id: 'A',
+          name: '方案 A · 石窟＋白马寺',
+          shortDesc: '上午龙门石窟顺光看卢舍那大佛 → 午后神都游7号线或打车前往白马寺 → 返程北京',
+          budgetRef: { total: 244, perPerson: 122 },
+          items: [
+            {
+              time: '06:50-07:20',
+              transport: '—',
+              notes: [
+                '起床、早餐（前一晚买好带走更省时间）',
+                '退房，行李随身带走，今天不再回酒店'
+              ],
+              quickExpense: { day: 'DAY3', category: '餐饮', title: 'DAY3 早餐（方案A）', amount: 40, note: '约¥20/人×2' }
+            },
+            {
+              time: '07:20-07:50',
+              transport: '打车',
+              notes: [
+                '丽景门→龙门石窟西北服务区，约13公里，25分钟，约¥30',
+                '7:50 到，行李寄在游客中心（收费，小件几元）',
+                '8:00 开园，顶门进人最少'
+              ],
+              quickExpense: { day: 'DAY3', category: '交通', title: '打车 丽景门→龙门石窟', amount: 30, note: '约¥30' }
+            },
+            {
+              time: '08:00-11:20',
+              transport: '步行',
+              notes: [
+                '龙门石窟：北魏至唐代皇家石窟，中国四大石窟之一；西山石窟是精华，卢舍那大佛、宾阳三洞、万佛洞必看',
+                '门票¥90/人',
+                '西山崖壁朝东，上午顺光，卢舍那这时候拍出来最好'
+              ]
+            },
+            {
+              time: '（紧接上段）',
+              transport: '步行',
+              notes: [
+                '讲解：现场拼人工讲解，人均约¥40',
+                '时间够可过桥看东山石窟、香山寺，不够就专心西山',
+                '西北服务区到窟区约3公里，摆渡车¥10/人'
+              ],
+              quickExpense: { day: 'DAY3', category: '索道', title: '龙门石窟摆渡车', amount: 20, note: '¥10/人×2' }
+            },
+            {
+              time: '11:20-12:10',
+              transport: '步行',
+              notes: [
+                '窟区坐摆渡车回游客中心取行李（约10分钟）',
+                '龙门古街午饭，人均约¥40',
+                '吃完走到景区公交站等车'
+              ],
+              quickExpense: { day: 'DAY3', category: '餐饮', title: '龙门古街午餐', amount: 80, note: '人均约¥40×2' }
+            },
+            {
+              time: '12:10-13:15',
+              transport: '神都游7号线',
+              notes: [
+                '龙门石窟→白马寺 直达专线，约1小时，¥10/人',
+                '全程只有这两站，中途不停',
+                '班次不多（龙门石窟 10:00 起发，大致每小时一班）：前一天在“洛阳公交”公众号或“车来了”查准发车时间；等车超过20分钟就直接打车（约¥60，40分钟）'
+              ],
+              quickExpense: { day: 'DAY3', category: '交通', title: '神都游7号线 龙门→白马寺', amount: 20, note: '专线¥10/人×2' }
+            },
+            {
+              time: '13:15-14:35',
+              transport: '步行',
+              notes: [
+                '白马寺：中国第一座官办佛寺（东汉永平十一年建），被称为“释源”“祖庭”',
+                '门票¥35/人；冬季8:00-17:00'
+              ]
+            },
+            {
+              time: '（紧接上段）',
+              transport: '步行',
+              notes: [
+                '中轴天王殿—大佛殿—清凉台—毗卢阁走完约1小时',
+                '时间够再去齐云塔院（寺外东侧）和国际佛殿区（印度、泰国、缅甸殿）',
+                '专线终点就在白马寺释源广场，回程打车也在广场边'
+              ]
+            },
+            {
+              time: '14:35-15:20',
+              transport: '打车',
+              notes: [
+                '白马寺→洛阳龙门站，约28公里，40分钟，约¥65',
+                '15:20 到站，距 16:25 发车 1 小时：安检进站刚好'
+              ],
+              quickExpense: { day: 'DAY3', category: '交通', title: '打车 白马寺→洛阳龙门站', amount: 65, note: '约¥65' }
+            },
+            {
+              time: '16:25-19:25',
+              transport: '高铁 G378',
+              notes: [
+                '洛阳龙门→北京西，约3小时，二等座¥419/人',
+                '备选 G662 16:41-20:35'
+              ]
+            },
+            {
+              time: '19:25-',
+              transport: '地铁',
+              notes: [
+                '北京西→未来慧园：9号线到军事博物馆换1号线（往环球度假区）到永安里，再换17号线（往未来科学城北）到未来科学城，约1小时20分',
+                '地铁¥7/人，出站步行约700米回家（10分钟）',
+                '19:25发车，约20:55到家'
+              ],
+              quickExpense: { day: 'DAY3', category: '交通', title: '返程北京地铁 北京西→未来慧园', amount: 14, note: '¥7/人×2，约20:55到家' }
+            }
+          ]
+        },
+        B: {
+          id: 'B',
+          name: '方案 B · 石窟＋市区吃逛',
+          shortDesc: '轻松作息不赶场 → 龙门石窟赏景 → 回老城吃水席、逛洛邑古城与非遗手信 → 返程北京',
+          budgetRef: { total: 144, perPerson: 72 },
+          items: [
+            {
+              time: '07:30-08:15',
+              transport: '—',
+              notes: [
+                '老城吃早饭：牛肉汤或豆腐汤＋饼丝，人均约¥20，坐下来慢慢吃',
+                '退房，行李寄存前台，下午回来取',
+                '今天不拖箱子，轻装出门'
+              ],
+              quickExpense: { day: 'DAY3', category: '餐饮', title: '老城早餐（牛肉汤/豆腐汤+饼丝）', amount: 40, note: '人均约¥20×2' }
+            },
+            {
+              time: '08:15-08:45',
+              transport: '打车',
+              notes: [
+                '丽景门→龙门石窟西北服务区，约13公里，25分钟，约¥30',
+                '不坐地铁，省一次换乘'
+              ],
+              quickExpense: { day: 'DAY3', category: '交通', title: '打车 丽景门→龙门石窟', amount: 30, note: '约¥30' }
+            },
+            {
+              time: '08:45-11:45',
+              transport: '步行',
+              notes: [
+                '龙门石窟：西山石窟是精华，卢舍那大佛、宾阳三洞、万佛洞必看',
+                '门票¥90/人',
+                '8:45 进比顶门晚 45 分钟，人稍多但光线正当好'
+              ]
+            },
+            {
+              time: '（紧接上段）',
+              transport: '步行',
+              notes: [
+                '讲解：现场拼人工讲解，人均约¥40',
+                '时间够可过桥看东山石窟、香山寺',
+                '西北服务区到窟区约3公里，摆渡车¥10/人'
+              ],
+              quickExpense: { day: 'DAY3', category: '索道', title: '龙门石窟摆渡车', amount: 20, note: '¥10/人×2' }
+            },
+            {
+              time: '11:45-12:15',
+              transport: '打车',
+              notes: [
+                '石窟→老城丽景门，约13公里，30分钟，约¥32',
+                '直接回市区，不在景区吃饭'
+              ],
+              quickExpense: { day: 'DAY3', category: '交通', title: '打车 龙门石窟→丽景门', amount: 32, note: '约¥32' }
+            },
+            {
+              time: '12:15-13:20',
+              transport: '步行',
+              notes: [
+                '午饭吃水席：管记席面 / 真不同，人均约¥75',
+                '牡丹燕菜、连汤肉片、焦炸丸子必点，两人点小份就够',
+                '吃完往洛邑古城方向走，当消食'
+              ]
+            },
+            {
+              time: '13:20-14:50',
+              transport: '步行',
+              notes: [
+                '洛邑古城（北门距酒店1.1公里）：文峰塔、非遗街区，免费进',
+                '买手信：牡丹饼/牡丹酥、唐三彩小件、洛阳宫灯、澄泥砚',
+                '十字街再补一轮：不翻汤、浆面条当加餐'
+              ]
+            },
+            {
+              time: '（紧接上段）',
+              transport: '步行',
+              notes: [
+                '洛邑古城白天有非遗演出，进门问一下当天场次',
+                '14:50 往回走，回酒店取行李（约1公里，步行13分钟）'
+              ]
+            },
+            {
+              time: '14:50-15:35',
+              transport: '地铁',
+              notes: [
+                '14:50 回酒店取行李，15:05 进丽景门站',
+                '1号线（往杨湾）→解放路换2号线（往八里堂）→龙门高铁站，约30分钟，¥3/人',
+                '15:35 到站，距 16:25 发车 50 分钟'
+              ],
+              quickExpense: { day: 'DAY3', category: '交通', title: '洛阳地铁 丽景门→龙门站', amount: 6, note: '¥3/人×2' }
+            },
+            {
+              time: '16:25-19:25',
+              transport: '高铁 G378',
+              notes: [
+                '洛阳龙门→北京西，约3小时，二等座¥419/人',
+                '备选 G662 16:41-20:35'
+              ]
+            },
+            {
+              time: '19:25-',
+              transport: '地铁',
+              notes: [
+                '北京西→未来慧园：9号线到军事博物馆换1号线（往环球度假区）到永安里，再换17号线（往未来科学城北）到未来科学城，约1小时20分',
+                '地铁¥7/人，出站步行约700米回家（10分钟）',
+                '19:25发车，约20:55到家'
+              ],
+              quickExpense: { day: 'DAY3', category: '交通', title: '返程北京地铁 北京西→未来慧园', amount: 14, note: '¥7/人×2，约20:55到家' }
+            }
+          ]
+        }
+      }
+    };
+
+    /**
+     * 初始已付花销记录（表格中已明确付清的住宿）
+     */
+    const DEFAULT_EXPENSES = [
+      {
+        id: 'init_hotel_1',
+        day: 'DAY1',
+        category: '住宿',
+        title: '瑞玺叶星訸酒店 1晚',
+        amount: 376,
+        payer: '阿莎',
+        split: 'AA',
+        note: '已预定，阿莎付款',
+        createdAt: '2027-01-01 13:20'
+      },
+      {
+        id: 'init_hotel_2',
+        day: 'DAY2',
+        category: '住宿',
+        title: '海友酒店 洛阳洛邑古城应天门店 1晚',
+        amount: 265,
+        payer: '阿莎',
+        split: 'AA',
+        note: '已预定，阿莎付款',
+        createdAt: '2027-01-02 11:15'
+      }
+    ];
+
+    const STORAGE_KEYS = {
+      EXPENSES: 'luoyang_2027_ledger_v2',
+      PLAN: 'luoyang_2027_plan_v2',
+      SPLIT_MODE: 'luoyang_2027_split_mode_v2',
+      CHECKLIST: 'luoyang_2027_checklist_v2'
+    };
+
+    const state = {
+      plan: 'A', // 'A' | 'B'
+      dayFilter: 'ALL',
+      splitMode: 'AA', // 'AA' | 'EACH'
+      editingId: null,
+      allExpanded: false,
+      expandedSet: new Set(),
+      checkedIds: new Set(),
+      expenses: []
+    };
+
+    function loadInitialState() {
+      try {
+        const savedPlan = localStorage.getItem(STORAGE_KEYS.PLAN);
+        if (savedPlan === 'A' || savedPlan === 'B') state.plan = savedPlan;
+
+        const savedSplitMode = localStorage.getItem(STORAGE_KEYS.SPLIT_MODE);
+        if (savedSplitMode === 'AA' || savedSplitMode === 'EACH') state.splitMode = savedSplitMode;
+
+        const savedExpenses = localStorage.getItem(STORAGE_KEYS.EXPENSES);
+        if (savedExpenses) {
+          const parsed = JSON.parse(savedExpenses);
+          state.expenses = Array.isArray(parsed) ? parsed : [...DEFAULT_EXPENSES];
+        } else {
+          state.expenses = [...DEFAULT_EXPENSES];
+          saveExpenses();
+        }
+
+        const savedChecks = localStorage.getItem(STORAGE_KEYS.CHECKLIST);
+        if (savedChecks) {
+          JSON.parse(savedChecks).forEach(id => state.checkedIds.add(id));
+        }
+      } catch (err) {
+        console.warn('初始化状态失败:', err);
+        state.expenses = [...DEFAULT_EXPENSES];
+      }
+    }
+
+    function saveExpenses() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.EXPENSES, JSON.stringify(state.expenses));
+      } catch (err) {
+        console.warn('保存记账数据失败:', err);
+      }
+    }
+
+    function formatYuan(num) {
+      if (typeof num !== 'number' || Number.isNaN(num)) return '¥0';
+      const rounded = Math.round(num * 100) / 100;
+      return '¥' + rounded.toLocaleString('zh-CN', {
+        minimumFractionDigits: rounded % 1 === 0 ? 0 : (rounded * 10 % 1 === 0 ? 1 : 2),
+        maximumFractionDigits: 2
+      });
+    }
+
+    function formatDayLabel(dayCode) {
+      if (dayCode === 'DAY1') return 'DAY 1 · 1月1日';
+      if (dayCode === 'DAY2') return 'DAY 2 · 1月2日';
+      if (dayCode === 'DAY3') return 'DAY 3 · 1月3日';
+      return dayCode;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      const text = document.getElementById('toastMessage');
+      if (!box || !text) return;
+      text.textContent = msg;
+      box.classList.remove('opacity-0', 'translate-y-2');
+      box.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.remove('opacity-100', 'translate-y-0');
+        box.classList.add('opacity-0', 'translate-y-2');
+      }, 2200);
+    }
+
+    /**
+     * 计算当前预算与实付指标
+     */
+    function computeBudgetAndSettlement() {
+      const d1 = TRIP_DATA.DAY1.budgetRef.total;
+      const d2 = TRIP_DATA.DAY2.budgetRef.total;
+      const d3 = TRIP_DATA.DAY3_PLANS[state.plan].budgetRef.total;
+      const estTotal = d1 + d2 + d3;
+      const estPerPerson = estTotal / 2;
+
+      const actualTotal = state.expenses.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+      const actualPerPerson = actualTotal / 2;
+      const diffBudget = estTotal - actualTotal; // 正数表示剩余预算，负数表示超支
+
+      let ashaPaid = 0;
+      let zhuPaid = 0;
+      let ashaShould = 0;
+      let zhuShould = 0;
+
+      state.expenses.forEach(item => {
+        const amt = Number(item.amount) || 0;
+        if (item.payer === '阿莎') ashaPaid += amt;
+        if (item.payer === '小朱') zhuPaid += amt;
+
+        if (state.splitMode === 'AA') {
+          if (item.split === 'AA') {
+            ashaShould += amt / 2;
+            zhuShould += amt / 2;
+          } else if (item.split === '阿莎') {
+            ashaShould += amt;
+          } else if (item.split === '小朱') {
+            zhuShould += amt;
+          }
+        } else {
+          // 各付各的：按各自实际付款承担
+          if (item.payer === '阿莎') ashaShould += amt;
+          if (item.payer === '小朱') zhuShould += amt;
+        }
+      });
+
+      // 正值表示阿莎多垫付，小朱需给阿莎；负值表示小朱多垫付，阿莎需给小朱
+      const settlementDelta = ashaPaid - ashaShould;
+
+      return {
+        d1, d2, d3,
+        estTotal,
+        estPerPerson,
+        actualTotal,
+        actualPerPerson,
+        diffBudget,
+        ashaPaid,
+        zhuPaid,
+        settlementDelta
+      };
+    }
+
+    function renderTopSummary() {
+      const s = computeBudgetAndSettlement();
+      const planObj = TRIP_DATA.DAY3_PLANS[state.plan];
+
+      const btnA = document.getElementById('btnPlanA');
+      const btnB = document.getElementById('btnPlanB');
+      btnA.className = `px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer ${
+        state.plan === 'A' ? 'bg-tealmark-600 text-white shadow-2xs' : 'text-ledger-muted hover:text-ledger-ink'
+      }`;
+      btnB.className = `px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer ${
+        state.plan === 'B' ? 'bg-tealmark-600 text-white shadow-2xs' : 'text-ledger-muted hover:text-ledger-ink'
+      }`;
+
+      const modeAA = document.getElementById('modeAA');
+      const modeEach = document.getElementById('modeEach');
+      modeAA.className = `px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
+        state.splitMode === 'AA' ? 'bg-white text-tealmark-700 shadow-2xs' : 'text-ledger-muted'
+      }`;
+      modeEach.className = `px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
+        state.splitMode === 'EACH' ? 'bg-white text-tealmark-700 shadow-2xs' : 'text-ledger-muted'
+      }`;
+
+      const diffClass = s.diffBudget >= 0 ? 'text-tealmark-700' : 'text-ambermark-700';
+      const diffLabel = s.diffBudget >= 0 ? `剩余预算 ${formatYuan(s.diffBudget)}` : `超出预算 ${formatYuan(Math.abs(s.diffBudget))}`;
+
+      document.getElementById('kpiCardsGrid').innerHTML = `
+        <div class="rounded-2xl bg-ledger-bg border border-ledger-line p-4">
+          <div class="text-xs text-ledger-muted">预估总预算 / 人均（${planObj.name.split(' ')[0]} ${planObj.name.split(' ')[1]}）</div>
+          <div class="text-xl font-bold text-ledger-ink mt-1">${formatYuan(s.estTotal)} <span class="text-xs font-medium text-ledger-muted">/ ${formatYuan(s.estPerPerson)}</span></div>
+          <div class="text-[11px] text-ledger-muted mt-1">D1 ¥${s.d1.toLocaleString()} · D2 ¥${s.d2.toLocaleString()} · D3 ¥${s.d3.toLocaleString()}</div>
+        </div>
+        <div class="rounded-2xl bg-ledger-bg border border-ledger-line p-4">
+          <div class="text-xs text-ledger-muted">已记实付总额 / 人均</div>
+          <div class="text-xl font-bold text-tealmark-700 mt-1">${formatYuan(s.actualTotal)} <span class="text-xs font-medium text-ledger-muted">/ ${formatYuan(s.actualPerPerson)}</span></div>
+          <div class="text-[11px] text-ledger-muted mt-1">共 ${state.expenses.length} 笔已记花销</div>
+        </div>
+        <div class="rounded-2xl bg-ledger-bg border border-ledger-line p-4">
+          <div class="text-xs text-ledger-muted">预算剩余 / 偏差</div>
+          <div class="text-xl font-bold ${diffClass} mt-1">${diffLabel}</div>
+          <div class="text-[11px] text-ledger-muted mt-1">预估总价减当前实付</div>
+        </div>
+        <div class="rounded-2xl bg-ambermark-50/70 border border-ambermark-100 p-4">
+          <div class="text-xs text-ambermark-700 font-medium">垫付概览（阿莎 / 小朱）</div>
+          <div class="text-base sm:text-lg font-bold text-ledger-ink mt-1">阿莎 ${formatYuan(s.ashaPaid)} · 小朱 ${formatYuan(s.zhuPaid)}</div>
+          <div class="text-[11px] text-ambermark-700 mt-1">
+            ${state.splitMode === 'EACH' ? '当前为“各付各的”模式' : (
+              Math.abs(s.settlementDelta) < 0.01
+                ? '目前两清，无需补差'
+                : (s.settlementDelta > 0
+                    ? `建议结算：小朱需给阿莎 ${formatYuan(s.settlementDelta)}`
+                    : `建议结算：阿莎需给小朱 ${formatYuan(Math.abs(s.settlementDelta))}`)
+            )}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('settlementSummaryText').innerHTML =
+        state.splitMode === 'EACH'
+          ? `当前为<strong>各付各的</strong>：阿莎实付 ${formatYuan(s.ashaPaid)}，小朱实付 ${formatYuan(s.zhuPaid)}。`
+          : (Math.abs(s.settlementDelta) < 0.01
+              ? `当前为<strong>AA平摊</strong>：阿莎垫付 ${formatYuan(s.ashaPaid)}，小朱垫付 ${formatYuan(s.zhuPaid)}，双方暂已扯平。`
+              : (s.settlementDelta > 0
+                  ? `当前为<strong>AA平摊</strong>：阿莎垫付 ${formatYuan(s.ashaPaid)}，小朱垫付 ${formatYuan(s.zhuPaid)} → <strong>小朱需给阿莎 ${formatYuan(s.settlementDelta)}</strong>。`
+                  : `当前为<strong>AA平摊</strong>：阿莎垫付 ${formatYuan(s.ashaPaid)}，小朱垫付 ${formatYuan(s.zhuPaid)} → <strong>阿莎需给小朱 ${formatYuan(Math.abs(s.settlementDelta))}</strong>。`));
+    }
+
+    function switchPlan(planKey) {
+      if (planKey !== 'A' && planKey !== 'B') return;
+      state.plan = planKey;
+      try { localStorage.setItem(STORAGE_KEYS.PLAN, planKey); } catch (e) {}
+      renderAll();
+      showToast(planKey === 'A' ? '已切换至 方案 A · 石窟＋白马寺' : '已切换至 方案 B · 石窟＋市区吃逛');
+    }
+
+    function setSplitMode(mode) {
+      if (mode !== 'AA' && mode !== 'EACH') return;
+      state.splitMode = mode;
+      try { localStorage.setItem(STORAGE_KEYS.SPLIT_MODE, mode); } catch (e) {}
+      renderTopSummary();
+      renderLedgerList();
+    }
+
+    function setDayFilter(dayKey) {
+      state.dayFilter = dayKey;
+      renderDayTabs();
+      renderTimeline();
+    }
+
+    function renderDayTabs() {
+      document.querySelectorAll('.day-tab').forEach(btn => {
+        const active = btn.dataset.day === state.dayFilter;
+        btn.className = `day-tab px-2.5 py-1 rounded-lg text-xs font-medium transition cursor-pointer ${
+          active ? 'bg-tealmark-600 text-white' : 'text-ledger-muted hover:text-ledger-ink'
+        }`;
+      });
+    }
+
+    function getDaysToRender() {
+      const day3Plan = TRIP_DATA.DAY3_PLANS[state.plan];
+      const blocks = [
+        {
+          key: 'DAY1',
+          title: TRIP_DATA.DAY1.title,
+          subtitle: TRIP_DATA.DAY1.subtitle,
+          refText: `预算参考 ¥${TRIP_DATA.DAY1.budgetRef.total.toLocaleString()}（人均 ¥${TRIP_DATA.DAY1.budgetRef.perPerson}）· 表内小计 ¥${TRIP_DATA.DAY1.budgetRef.sheetSubtotal.toLocaleString()}`,
+          items: TRIP_DATA.DAY1.items
+        },
+        {
+          key: 'DAY2',
+          title: TRIP_DATA.DAY2.title,
+          subtitle: TRIP_DATA.DAY2.subtitle,
+          refText: `预算参考 ¥${TRIP_DATA.DAY2.budgetRef.total.toLocaleString()}（人均 ¥${TRIP_DATA.DAY2.budgetRef.perPerson}）· 表内小计 ¥${TRIP_DATA.DAY2.budgetRef.sheetSubtotal.toLocaleString()}`,
+          items: TRIP_DATA.DAY2.items
+        },
+        {
+          key: 'DAY3',
+          title: `DAY 3 · 1月3日（周日）· ${day3Plan.name}`,
+          subtitle: day3Plan.shortDesc,
+          refText: `预算参考 ¥${day3Plan.budgetRef.total.toLocaleString()}（人均 ¥${day3Plan.budgetRef.perPerson}）`,
+          items: day3Plan.items
+        }
+      ];
+      return state.dayFilter === 'ALL' ? blocks : blocks.filter(b => b.key === state.dayFilter);
+    }
+
+    function getVisibleTimelineKeys() {
+      const keys = [];
+      getDaysToRender().forEach(b => b.items.forEach((_, idx) => keys.push(`${b.key}_${idx}`)));
+      return keys;
+    }
+
+    function toggleAllDetails() {
+      state.allExpanded = !state.allExpanded;
+      state.expandedSet.clear();
+      if (state.allExpanded) {
+        getVisibleTimelineKeys().forEach(k => state.expandedSet.add(k));
+      }
+      document.getElementById('expandToggleText').textContent = state.allExpanded ? '全部收起' : '全部展开';
+      renderTimeline();
+    }
+
+    function toggleSingleDetail(key) {
+      if (state.expandedSet.has(key)) state.expandedSet.delete(key);
+      else state.expandedSet.add(key);
+      renderTimeline();
+    }
+
+    /**
+     * 点击节点旁「记这笔」：将预估信息带入侧边记账表单并聚焦金额
+     */
+    function quickFillFromNode(day, category, title, amount, note) {
+      state.editingId = null;
+      document.getElementById('editingBadge').classList.add('hidden');
+      document.getElementById('inlineSubmitBtn').textContent = '保存这笔花销';
+      document.getElementById('cancelEditBtn').classList.add('hidden');
+
+      document.getElementById('inlineDay').value = day;
+      document.getElementById('inlineCategory').value = category;
+      document.getElementById('inlineTitle').value = title;
+      document.getElementById('inlineAmount').value = amount;
+      document.getElementById('inlineNote').value = note || '';
+
+      const amountInput = document.getElementById('inlineAmount');
+      amountInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      amountInput.focus();
+      showToast(`已带入「${title}」（参考 ${formatYuan(amount)}）`);
+    }
+
+    function renderTimeline() {
+      const container = document.getElementById('timelineContainer');
+      const blocks = getDaysToRender();
+
+      container.innerHTML = blocks.map(block => {
+        const rowsHtml = block.items.map((item, idx) => {
+          const itemKey = `${block.key}_${idx}`;
+          const isExpanded = state.allExpanded || state.expandedSet.has(itemKey);
+
+          const quickBtnHtml = item.quickExpense
+            ? `<button
+                type="button"
+                onclick='quickFillFromNode(${JSON.stringify(item.quickExpense.day)}, ${JSON.stringify(item.quickExpense.category)}, ${JSON.stringify(item.quickExpense.title)}, ${item.quickExpense.amount}, ${JSON.stringify(item.quickExpense.note || "")})'
+                class="px-2.5 py-1 rounded-xl text-xs font-semibold bg-ambermark-50 hover:bg-ambermark-100 text-ambermark-700 border border-ambermark-100 transition cursor-pointer shrink-0"
+              >
+                记这笔 · ${formatYuan(item.quickExpense.amount)}
+              </button>`
+            : '';
+
+          const detailBtnHtml = item.notes.length > 1
+            ? `<button
+                type="button"
+                onclick="toggleSingleDetail('${itemKey}')"
+                class="px-2.5 py-1 rounded-xl text-xs font-medium text-tealmark-700 hover:bg-tealmark-50 transition cursor-pointer shrink-0"
+              >
+                ${isExpanded ? '收起' : '详情'}
+              </button>`
+            : '';
+
+          return `
+            <div class="rounded-2xl bg-white border border-ledger-line p-4 transition hover:border-tealmark-600/40">
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5">
+                <div class="space-y-1.5 min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-mono text-xs font-semibold text-tealmark-700 bg-tealmark-50 px-2 py-0.5 rounded-lg">
+                      ${item.time}
+                    </span>
+                    <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-ledger-soft text-ledger-ink">
+                      ${item.transport}
+                    </span>
+                  </div>
+                  <p class="text-sm font-medium text-ledger-ink leading-relaxed">${item.notes[0]}</p>
+                </div>
+                <div class="flex items-center gap-1.5 self-end sm:self-start shrink-0">
+                  ${quickBtnHtml}
+                  ${detailBtnHtml}
+                </div>
+              </div>
+
+              ${item.notes.length > 1 ? `
+                <div class="details-panel mt-3 pt-2.5 border-t border-ledger-line/80 text-xs text-ledger-muted space-y-1 ${isExpanded ? 'block' : 'hidden'}">
+                  ${item.notes.slice(1).map(n => `
+                    <div class="flex items-start gap-2 leading-relaxed">
+                      <span class="text-tealmark-600 font-bold">•</span>
+                      <span>${n}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <article class="rounded-3xl bg-white/70 border border-ledger-line p-4 sm:p-5 space-y-3">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 pb-1">
+              <div>
+                <h3 class="font-editorial text-base sm:text-lg font-bold text-ledger-ink">${block.title}</h3>
+                <p class="text-xs text-ledger-muted">${block.subtitle}</p>
+              </div>
+              <span class="self-start md:self-center text-xs font-medium px-3 py-1 rounded-full bg-white border border-ledger-line text-tealmark-700">
+                ${block.refText}
+              </span>
+            </div>
+            <div class="space-y-2.5">
+              ${rowsHtml}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function applyQuickAmount(val) {
+      const input = document.getElementById('inlineAmount');
+      input.value = val;
+      input.focus();
+    }
+
+    function handleInlineExpenseSubmit(e) {
+      e.preventDefault();
+      const amount = parseFloat(document.getElementById('inlineAmount').value);
+      const day = document.getElementById('inlineDay').value;
+      const category = document.getElementById('inlineCategory').value;
+      const title = document.getElementById('inlineTitle').value.trim();
+      const payer = document.getElementById('inlinePayer').value;
+      const split = document.getElementById('inlineSplit').value;
+      const note = document.getElementById('inlineNote').value.trim();
+
+      if (!title || Number.isNaN(amount) || amount <= 0) {
+        showToast('请填写有效的费用名称与金额');
+        return;
+      }
+
+      if (state.editingId) {
+        state.expenses = state.expenses.map(item => item.id === state.editingId ? {
+          ...item,
+          amount,
+          day,
+          category,
+          title,
+          payer,
+          split,
+          note
+        } : item);
+        state.editingId = null;
+        document.getElementById('editingBadge').classList.add('hidden');
+        document.getElementById('inlineSubmitBtn').textContent = '保存这笔花销';
+        document.getElementById('cancelEditBtn').classList.add('hidden');
+        showToast('已更新该笔花销');
+      } else {
+        const now = new Date();
+        const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        state.expenses.unshift({
+          id: 'exp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          amount,
+          day,
+          category,
+          title,
+          payer,
+          split,
+          note,
+          createdAt: timeStr
+        });
+        showToast(`已记入「${title}」${formatYuan(amount)}`);
+      }
+
+      saveExpenses();
+      e.target.reset();
+      document.getElementById('inlineDay').value = day;
+      renderTopSummary();
+      renderLedgerList();
+    }
+
+    function startEditExpense(id) {
+      const target = state.expenses.find(x => x.id === id);
+      if (!target) return;
+      state.editingId = id;
+      document.getElementById('inlineAmount').value = target.amount;
+      document.getElementById('inlineDay').value = target.day;
+      document.getElementById('inlineCategory').value = target.category;
+      document.getElementById('inlineTitle').value = target.title;
+      document.getElementById('inlinePayer').value = target.payer;
+      document.getElementById('inlineSplit').value = target.split;
+      document.getElementById('inlineNote').value = target.note || '';
+
+      document.getElementById('editingBadge').classList.remove('hidden');
+      document.getElementById('inlineSubmitBtn').textContent = '保存修改';
+      document.getElementById('cancelEditBtn').classList.remove('hidden');
+      document.getElementById('inlineAmount').focus();
+    }
+
+    function cancelEditExpense() {
+      state.editingId = null;
+      document.getElementById('inlineExpenseForm').reset();
+      document.getElementById('editingBadge').classList.add('hidden');
+      document.getElementById('inlineSubmitBtn').textContent = '保存这笔花销';
+      document.getElementById('cancelEditBtn').classList.add('hidden');
+    }
+
+    function deleteExpense(id) {
+      state.expenses = state.expenses.filter(x => x.id !== id);
+      if (state.editingId === id) cancelEditExpense();
+      saveExpenses();
+      renderTopSummary();
+      renderLedgerList();
+      showToast('已删除该笔记录');
+    }
+
+    function getSplitBadge(item) {
+      if (state.splitMode === 'EACH') return '各付各的';
+      if (item.split === 'AA') return `2人AA（每人 ${formatYuan(item.amount / 2)}）`;
+      if (item.split === '阿莎') return '阿莎承担';
+      if (item.split === '小朱') return '小朱承担';
+      return '2人AA';
+    }
+
+    function renderLedgerList() {
+      const dayFilter = document.getElementById('filterLedgerDay').value;
+      const catFilter = document.getElementById('filterLedgerCat').value;
+
+      const filtered = state.expenses.filter(item => {
+        const matchDay = dayFilter === 'ALL' || item.day === dayFilter;
+        const matchCat = catFilter === 'ALL' || item.category === catFilter;
+        return matchDay && matchCat;
+      });
+
+      const filteredSum = filtered.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+      document.getElementById('ledgerCountText').textContent =
+        `显示 ${filtered.length} 笔 · 合计 ${formatYuan(filteredSum)}（实付记账）`;
+
+      const container = document.getElementById('ledgerListContainer');
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="rounded-2xl bg-ledger-bg border border-dashed border-ledger-line p-6 text-center text-xs text-ledger-muted">
+            当前筛选下暂无实付花销，可在上方「随手记一笔」或点击左侧行程「记这笔」添加。
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => `
+        <div class="rounded-2xl bg-ledger-bg border border-ledger-line p-3.5 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-ledger-muted">
+                <span class="font-semibold text-tealmark-700">${formatDayLabel(item.day)}</span>
+                <span>•</span>
+                <span class="px-2 py-0.5 rounded-full bg-white border border-ledger-line text-ledger-ink font-medium">${item.category}</span>
+                <span>•</span>
+                <span>${item.payer} 付</span>
+                ${item.createdAt ? `<span>· ${item.createdAt}</span>` : ''}
+              </div>
+              <div class="text-sm font-semibold text-ledger-ink mt-1 truncate">${item.title}</div>
+              <div class="text-xs text-ledger-muted mt-0.5">
+                ${getSplitBadge(item)}${item.note ? ` · ${item.note}` : ''}
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-sm sm:text-base font-bold text-ambermark-700">${formatYuan(item.amount)}</div>
+              <div class="flex items-center justify-end gap-1 mt-1">
+                <button type="button" onclick="startEditExpense('${item.id}')" class="text-[11px] px-2 py-0.5 rounded-lg bg-white hover:bg-tealmark-50 text-tealmark-700 border border-ledger-line cursor-pointer">编辑</button>
+                <button type="button" onclick="deleteExpense('${item.id}')" class="text-[11px] px-2 py-0.5 rounded-lg bg-white hover:bg-ambermark-50 text-ambermark-700 border border-ledger-line cursor-pointer">删除</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /**
+     * 弹窗交互（支持 ESC 关闭）
+     */
+    function openQuickExpenseModal() {
+      document.getElementById('modalDay').value = document.getElementById('inlineDay').value || 'DAY1';
+      const modal = document.getElementById('quickExpenseModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('modalAmount').focus(), 50);
+    }
+
+    function handleModalExpenseSubmit(e) {
+      e.preventDefault();
+      const amount = parseFloat(document.getElementById('modalAmount').value);
+      const day = document.getElementById('modalDay').value;
+      const category = document.getElementById('modalCategory').value;
+      const title = document.getElementById('modalTitle').value.trim();
+      const payer = document.getElementById('modalPayer').value;
+      const split = document.getElementById('modalSplit').value;
+      const note = document.getElementById('modalNote').value.trim();
+
+      if (!title || Number.isNaN(amount) || amount <= 0) {
+        showToast('请填写有效的费用名称与金额');
+        return;
+      }
+
+      const now = new Date();
+      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      state.expenses.unshift({
+        id: 'exp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        amount,
+        day,
+        category,
+        title,
+        payer,
+        split,
+        note,
+        createdAt: timeStr
+      });
+      saveExpenses();
+      e.target.reset();
+      closeModal('quickExpenseModal');
+      renderTopSummary();
+      renderLedgerList();
+      showToast(`已记入「${title}」${formatYuan(amount)}`);
+    }
+
+    function openLedgerManageModal() {
+      const s = computeBudgetAndSettlement();
+      const lines = [
+        `2027 洛阳元旦之旅（阿莎、小朱）花销账单`,
+        `当前方案：${TRIP_DATA.DAY3_PLANS[state.plan].name} | 预估总预算 ${formatYuan(s.estTotal)}（人均 ${formatYuan(s.estPerPerson)}）`,
+        `已记实付总额：${formatYuan(s.actualTotal)}（人均 ${formatYuan(s.actualPerPerson)}） | 阿莎垫付 ${formatYuan(s.ashaPaid)}，小朱垫付 ${formatYuan(s.zhuPaid)}`,
+        `明细（共 ${state.expenses.length} 笔）：`,
+        ...state.expenses.map((x, i) => `${i + 1}. [${formatDayLabel(x.day)}] ${x.category} - ${x.title}：${formatYuan(x.amount)}（${x.payer}付，${x.split === 'AA' ? 'AA' : x.split + '承担'}）${x.note ? ' [' + x.note + ']' : ''}`)
+      ];
+      document.getElementById('exportTextArea').value = lines.join('\n');
+      const modal = document.getElementById('ledgerManageModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function copyExportText() {
+      const area = document.getElementById('exportTextArea');
+      area.select();
+      try {
+        document.execCommand('copy');
+        showToast('已复制账单摘要到剪贴板');
+      } catch (e) {
+        showToast('请手动全选复制文本框内容');
+      }
+    }
+
+    function clearAllExpenses() {
+      state.expenses = [];
+      cancelEditExpense();
+      saveExpenses();
+      renderTopSummary();
+      renderLedgerList();
+      closeModal('ledgerManageModal');
+      showToast('已清空全部花销流水');
+    }
+
+    function restoreDefaultExpenses() {
+      state.expenses = [...DEFAULT_EXPENSES];
+      cancelEditExpense();
+      saveExpenses();
+      renderTopSummary();
+      renderLedgerList();
+      closeModal('ledgerManageModal');
+      showToast('已恢复初始已付酒店记录（¥641）');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function handleModalBackdropClick(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeModal('quickExpenseModal');
+        closeModal('ledgerManageModal');
+      }
+    });
+
+    /**
+     * 行前装备与关键提醒清单数据
+     */
+    const CHECKLIST_GROUPS = [
+      {
+        id: 'docs',
+        title: '证件与预约',
+        badge: '出行必备',
+        badgeClass: 'bg-tealmark-100 text-tealmark-800',
+        items: [
+          { id: 'c1', text: '身份证（全程随身携带，进站、入住、检票核验）' },
+          { id: 'c2', text: '景区门票二维码与电子凭证提前保存离线截图' },
+          { id: 'c3', text: '洛阳古墓博物馆实名预约（免费，周一闭馆，冬季16:00停止入馆，元旦名额紧需提前约）' },
+          { id: 'c4', text: '12306高铁票抢票（12月中旬开售，重点抢 G321/G378，备选 G427/G4015/G662）' }
+        ]
+      },
+      {
+        id: 'winter',
+        title: '冬季保暖与防滑装备（山顶约-10℃、风大、比山下低约10℃）',
+        badge: '老君山核心',
+        badgeClass: 'bg-ambermark-100 text-ambermark-700',
+        items: [
+          { id: 'c5', text: '防风保暖羽绒服（应对山顶约-10℃低温及大风）' },
+          { id: 'c6', text: '防滑鞋（可现场租冰爪，走栈道与山路更稳妥）' },
+          { id: 'c7', text: '手套、帽子、围巾（全方位防寒防风）' },
+          { id: 'c8', text: '墨镜（雪地/强光环境下保护眼睛）' },
+          { id: 'c9', text: '手机挂绳（挂绳套手腕或挂脖，防止寒风或拍照时手机滑落）' }
+        ]
+      },
+      {
+        id: 'daily',
+        title: '随身物品',
+        badge: '贴心补给',
+        badgeClass: 'bg-ambermark-50 text-ambermark-700',
+        items: [
+          { id: 'c10', text: '充电宝（低温环境下手机耗电快，建议贴身存放）' },
+          { id: 'c11', text: '暖宝宝（可贴于衣物内侧、脚底或手机背面保温）' },
+          { id: 'c12', text: '保温杯（随时补充热水）' },
+          { id: 'c13', text: '巧克力或坚果（徒步登山快速补充能量）' },
+          { id: 'c14', text: '少量现金（备用应急）' }
+        ]
+      },
+      {
+        id: 'timing',
+        title: '关键时间节点提醒',
+        badge: '卡点必看',
+        badgeClass: 'bg-tealmark-100 text-tealmark-800',
+        items: [
+          { id: 'c15', text: '老君山索道：15:30 停止上行、20:30 停运，务必合理规划下山与乘索道时间' },
+          { id: 'c16', text: '金顶光影时刻：日落约 17:30；亮灯+光影秀 18:10 两场（每场7分钟，恶劣天气停演，以现场为准）' },
+          { id: 'c17', text: '应天门演出时刻：天门降雪 19:00/20:00（周五至周日）、3D投影秀约 20:30（北广场免费，登楼约¥60；元旦或有加场以官方公告为准）' },
+          { id: 'c18', text: '龙门石窟→白马寺神都游7号线：班次少（龙门石窟 10:00 起发大致每小时一班），提前查准时间；等超20分钟建议直接打车（约¥60，40分钟）' }
+        ]
+      }
+    ];
+
+    function toggleCheckItem(id) {
+      if (state.checkedIds.has(id)) {
+        state.checkedIds.delete(id);
+      } else {
+        state.checkedIds.add(id);
+      }
+      try {
+        localStorage.setItem(STORAGE_KEYS.CHECKLIST, JSON.stringify(Array.from(state.checkedIds)));
+      } catch (err) {
+        console.warn('保存勾选状态失败:', err);
+      }
+      renderChecklistProgress();
+    }
+
+    function resetChecklist() {
+      state.checkedIds.clear();
+      try {
+        localStorage.removeItem(STORAGE_KEYS.CHECKLIST);
+      } catch (err) {
+        console.warn('重置存储失败:', err);
+      }
+      renderChecklist();
+      showToast('已重置行前装备与提醒清单');
+    }
+
+    function renderChecklist() {
+      const grid = document.getElementById('checklistGrid');
+      if (!grid) return;
+      grid.innerHTML = CHECKLIST_GROUPS.map(group => {
+        const listHtml = group.items.map(item => {
+          const checked = state.checkedIds.has(item.id);
+          return `
+            <label class="check-row flex items-start gap-3 p-2.5 rounded-2xl hover:bg-ledger-bg transition cursor-pointer select-none">
+              <input
+                type="checkbox"
+                ${checked ? 'checked' : ''}
+                onchange="toggleCheckItem('${item.id}')"
+                class="mt-1 h-4 w-4 rounded border-tealmark-600 text-tealmark-600 focus:ring-tealmark-600 cursor-pointer shrink-0"
+              />
+              <span class="check-label text-xs sm:text-sm leading-relaxed text-ledger-ink transition">
+                ${item.text}
+              </span>
+            </label>
+          `;
+        }).join('');
+
+        return `
+          <div class="rounded-2xl bg-ledger-bg/80 border border-ledger-line p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm sm:text-base font-bold text-ledger-ink">${group.title}</h3>
+              <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full shrink-0 ${group.badgeClass}">${group.badge}</span>
+            </div>
+            <div class="space-y-1">
+              ${listHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      renderChecklistProgress();
+    }
+
+    function renderChecklistProgress() {
+      const totalItems = CHECKLIST_GROUPS.reduce((sum, g) => sum + g.items.length, 0);
+      const checkedCount = CHECKLIST_GROUPS.reduce((sum, g) => {
+        return sum + g.items.filter(item => state.checkedIds.has(item.id)).length;
+      }, 0);
+      const pct = totalItems > 0 ? Math.round((checkedCount / totalItems) * 100) : 0;
+
+      const textEl = document.getElementById('checklistProgressText');
+      const barEl = document.getElementById('checklistProgressBar');
+      if (textEl) textEl.textContent = `${checkedCount} / ${totalItems} 项（${pct}%）`;
+      if (barEl) barEl.style.width = `${pct}%`;
+    }
+
+    /**
+     * 全局统一渲染入口
+     */
+    function renderAll() {
+      renderTopSummary();
+      renderDayTabs();
+      renderTimeline();
+      renderLedgerList();
+      renderChecklist();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadInitialState();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
